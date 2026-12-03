@@ -100,7 +100,7 @@ Its outputs are:
 - **Presentation:** [Project slides](https://docs.google.com/presentation/d/1ETUxzZBAkCkWqpdgFpvfUUzsAFiPPi8E/edit?usp=sharing&ouid=101606290131283831786&rtpof=true&sd=true).
 - **Checkpoints:** the small best probes are in `checkpoints/`. The ASR and noise-fine-tuned models are on [Google Drive](https://drive.google.com/drive/folders/1fOo0WaEKvVsaxkT376w2-PY5IFP8BG3p?usp=sharing).
   Scores and SHA-256 checksums are in `checkpoints/README.md`.
-- **Test set (Google Drive, public):** <PASTE_DRIVE_LINK_HERE>. The contents are listed in `test_set/README.md`.
+- **Test set (Google Drive, public):** [Test Set](https://drive.google.com/drive/folders/1322kX0ATQfraQBCImzXQuSoCosSyzfUy?usp=sharing). The contents are listed in `test_set/README.md`.
 
 ## Credits
 
