@@ -1,0 +1,61 @@
+CCA peak layer / mean retention (clean, 20, 10, 5, 0 dB)
+  wav2vec2_base   phone L9/1.000  L9/0.956  L9/0.835  L9/0.688  L5/0.501
+  wav2vec2_base   word  L7/1.000  L7/0.946  L7/0.742  L8/0.507  L7/0.267
+  wav2vec2_base   mel   L1/1.000  L1/0.987  L1/0.968  L2/0.952  L2/0.899
+  hubert_base     phone L11/1.000  L11/0.952  L11/0.842  L11/0.727  L11/0.559
+  hubert_base     word  L9/1.000  L9/0.953  L9/0.808  L9/0.632  L9/0.380
+  hubert_base     mel   L1/1.000  L1/0.968  L1/0.942  L2/0.913  L2/0.877
+  wav2vec2_large  phone L15/1.000  L15/0.952  L16/0.798  L7/0.624  L7/0.430
+  wav2vec2_large  word  L10/1.000  L12/0.956  L12/0.713  L10/0.438  L9/0.211
+  wav2vec2_large  mel   L1/1.000  L1/0.963  L1/0.915  L1/0.872  L1/0.801
+  hubert_large    phone L24/1.000  L24/0.962  L22/0.860  L22/0.723  L24/0.527
+  hubert_large    word  L21/1.000  L21/0.974  L21/0.857  L21/0.653  L21/0.338
+  hubert_large    mel   L1/1.000  L1/0.962  L1/0.931  L2/0.895  L2/0.845
+
+best layer (score) by SNR; [score of the clean-best layer]
+  asr             hubert_base     clean:L10(92.9)[92.9]  20:L10(91.3)[91.3]  10:L11(80.1)[80.0]  5:L11(58.2)[57.6]  0:L11(24.6)[24.5]
+  asr             hubert_large    clean:L21(95.9)[95.9]  20:L21(95.4)[95.4]  10:L21(88.6)[88.6]  5:L21(61.2)[61.2]  0:L21(16.3)[16.3]
+  asr             wav2vec2_large  clean:L15(95.3)[95.3]  20:L18(92.3)[92.2]  10:L20(59.1)[58.5]  5:L16(26.0)[25.9]  0:L8(4.8)[3.5]
+  pr              hubert_large    clean:L24(95.1)[95.1]  20:L24(94.1)[94.1]  10:L24(82.3)[82.3]  5:L21(54.5)[53.6]  0:L20(24.6)[19.3]
+  pr              wav2vec2_large  clean:L16(91.3)[91.3]  20:L16(87.1)[87.1]  10:L16(58.6)[58.6]  5:L10(30.0)[26.0]  0:L8(17.0)[-5.8]
+  slurp_action    hubert_large    clean:L20(64.2)[64.2]  20:L20(57.3)[57.3]  10:L20(44.8)[44.8]  5:L20(34.9)[34.9]  0:L8(26.9)[26.4]
+  slurp_action    wav2vec2_large  clean:L12(59.8)[59.8]  20:L12(48.9)[48.9]  10:L15(34.4)[32.2]  5:L24(29.0)[22.6]  0:L24(29.0)[13.4]
+  slurp_scenario  hubert_large    clean:L20(66.7)[66.7]  20:L20(58.6)[58.6]  10:L16(43.5)[42.4]  5:L16(32.5)[29.6]  0:L16(20.9)[17.3]
+  slurp_scenario  wav2vec2_base   clean:L7(34.7)[34.7]  20:L8(23.4)[23.3]  10:L8(16.6)[15.8]  5:L9(14.0)[13.6]  0:L10(12.3)[11.2]
+  slurp_scenario  wav2vec2_large  clean:L12(63.8)[63.8]  20:L12(50.3)[50.3]  10:L12(31.8)[31.8]  5:L12(20.9)[20.9]  0:L24(13.6)[11.1]
+
+rho(CCA retention, task retention) phone/word at 20, 10, 5, 0 dB
+  asr             hubert_base     phone  0.900  0.800  0.800  0.800   word  0.800  0.800  0.800 -0.700
+  asr             hubert_large    phone  0.786  0.857  0.810 -0.905   word  0.976  1.000  0.738 -0.667
+  asr             wav2vec2_large  phone  0.951  0.940 -0.731 -0.027   word  0.967  0.885 -0.714  0.220
+  pr              hubert_large    phone  0.929  0.952  0.857 -0.762   word  0.833  0.929  0.762 -0.571
+  pr              wav2vec2_large  phone  0.901  0.879  0.104  0.137   word  0.923  0.786 -0.033  0.357
+  slurp_action    hubert_large    phone  0.143 -0.214 -0.810  0.238   word  0.095 -0.643 -0.786  0.238
+  slurp_action    wav2vec2_large  phone  0.577  0.357 -0.407 -0.341   word  0.593  0.418 -0.060 -0.044
+  slurp_scenario  hubert_large    phone  0.524  0.405  0.333 -0.262   word  0.643  0.238  0.238 -0.452
+  slurp_scenario  wav2vec2_base   phone  0.264  0.269  0.247  0.346   word  0.264  0.220  0.698  0.808
+  slurp_scenario  wav2vec2_large  phone  0.896  0.659 -0.236  0.187   word  0.907  0.698  0.396  0.582
+
+rho(clean CCA-word, noisy task) vs rho(noisy CCA-word, noisy task) at 20, 10, 5, 0 dB
+  asr             hubert_base     1.000/1.000  0.900/0.900  0.900/0.900  0.900/0.900
+  asr             hubert_large    0.905/0.905  0.929/0.929  0.929/0.976  0.952/0.952
+  asr             wav2vec2_large  0.659/0.643  0.593/0.577  0.659/0.588  0.412/0.747
+  pr              hubert_large    0.857/0.857  0.857/0.857  0.905/0.929  0.881/0.881
+  pr              wav2vec2_large  0.648/0.621  0.654/0.626  0.692/0.676  0.071/0.582
+  slurp_action    hubert_large    0.905/0.905  0.881/0.881  0.905/0.929  0.143/0.143
+  slurp_action    wav2vec2_large  0.929/0.940  0.736/0.764  0.368/0.286  0.115/-0.027
+  slurp_scenario  hubert_large    0.929/0.929  0.905/0.905  0.952/0.905  0.857/0.857
+  slurp_scenario  wav2vec2_base   0.857/0.764  0.857/0.725  0.707/0.671  0.286/0.234
+  slurp_scenario  wav2vec2_large  0.929/0.923  0.852/0.863  0.808/0.747  0.170/-0.148
+
+best-layer retention (noisy best / clean best) at 20, 10, 5, 0 dB
+  pr              wav2vec2_large   0.954  0.642  0.328  0.186
+  pr              hubert_large     0.989  0.865  0.573  0.258
+  asr             hubert_base      0.982  0.862  0.626  0.265
+  asr             wav2vec2_large   0.968  0.620  0.273  0.050
+  asr             hubert_large     0.995  0.924  0.639  0.170
+  slurp_scenario  wav2vec2_base    0.675  0.478  0.403  0.353
+  slurp_scenario  wav2vec2_large   0.788  0.498  0.328  0.213
+  slurp_scenario  hubert_large     0.878  0.653  0.488  0.313
+  slurp_action    wav2vec2_large   0.817  0.575  0.485  0.485
+  slurp_action    hubert_large     0.893  0.698  0.544  0.419

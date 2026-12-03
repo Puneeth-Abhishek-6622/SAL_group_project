@@ -1,0 +1,239 @@
+diff --git a/fairseq/checkpoint_utils.py b/fairseq/checkpoint_utils.py
+index aeb04f79..18f71a15 100644
+--- a/fairseq/checkpoint_utils.py
++++ b/fairseq/checkpoint_utils.py
+@@ -312,7 +312,7 @@ def load_checkpoint_to_cpu(path, arg_overrides=None, load_on_all_ranks=False):
+         local_path = PathManager.get_local_path(path)
+ 
+     with open(local_path, "rb") as f:
+-        state = torch.load(f, map_location=torch.device("cpu"))
++        state = torch.load(f, map_location=torch.device("cpu"), weights_only=False)  # PyTorch>=2.6 (as fairseq #5611)
+ 
+     if "args" in state and state["args"] is not None and arg_overrides is not None:
+         args = state["args"]
+@@ -323,14 +323,11 @@ def load_checkpoint_to_cpu(path, arg_overrides=None, load_on_all_ranks=False):
+ 
+         # hack to be able to set Namespace in dict config. this should be removed when we update to newer
+         # omegaconf version that supports object flags, or when we migrate all existing models
+-        from omegaconf import _utils
++        # Ported from later fairseq: omegaconf >= 2.2 renamed is_primitive_type (omry/omegaconf#911).
++        from fairseq.dataclass.utils import omegaconf_no_object_check
+ 
+-        old_primitive = _utils.is_primitive_type
+-        _utils.is_primitive_type = lambda _: True
+-
+-        state["cfg"] = OmegaConf.create(state["cfg"])
+-
+-        _utils.is_primitive_type = old_primitive
++        with omegaconf_no_object_check():
++            state["cfg"] = OmegaConf.create(state["cfg"])
+         OmegaConf.set_struct(state["cfg"], True)
+ 
+         if arg_overrides is not None:
+diff --git a/fairseq/dataclass/configs.py b/fairseq/dataclass/configs.py
+index 43456d5b..13c92fb2 100644
+--- a/fairseq/dataclass/configs.py
++++ b/fairseq/dataclass/configs.py
+@@ -1099,16 +1099,16 @@ class EMAConfig(FairseqDataclass):
+ 
+ @dataclass
+ class FairseqConfig(FairseqDataclass):
+-    common: CommonConfig = CommonConfig()
+-    common_eval: CommonEvalConfig = CommonEvalConfig()
+-    distributed_training: DistributedTrainingConfig = DistributedTrainingConfig()
+-    dataset: DatasetConfig = DatasetConfig()
+-    optimization: OptimizationConfig = OptimizationConfig()
+-    checkpoint: CheckpointConfig = CheckpointConfig()
+-    bmuf: FairseqBMUFConfig = FairseqBMUFConfig()
+-    generation: GenerationConfig = GenerationConfig()
+-    eval_lm: EvalLMConfig = EvalLMConfig()
+-    interactive: InteractiveConfig = InteractiveConfig()
++    common: CommonConfig = field(default_factory=CommonConfig)
++    common_eval: CommonEvalConfig = field(default_factory=CommonEvalConfig)
++    distributed_training: DistributedTrainingConfig = field(default_factory=DistributedTrainingConfig)
++    dataset: DatasetConfig = field(default_factory=DatasetConfig)
++    optimization: OptimizationConfig = field(default_factory=OptimizationConfig)
++    checkpoint: CheckpointConfig = field(default_factory=CheckpointConfig)
++    bmuf: FairseqBMUFConfig = field(default_factory=FairseqBMUFConfig)
++    generation: GenerationConfig = field(default_factory=GenerationConfig)
++    eval_lm: EvalLMConfig = field(default_factory=EvalLMConfig)
++    interactive: InteractiveConfig = field(default_factory=InteractiveConfig)
+     model: Any = MISSING
+     task: Any = None
+     criterion: Any = None
+@@ -1117,4 +1117,4 @@ class FairseqConfig(FairseqDataclass):
+     scoring: Any = None
+     bpe: Any = None
+     tokenizer: Any = None
+-    ema: EMAConfig = EMAConfig()
++    ema: EMAConfig = field(default_factory=EMAConfig)
+diff --git a/fairseq/dataclass/initialize.py b/fairseq/dataclass/initialize.py
+index 5a7784ba..acef111d 100644
+--- a/fairseq/dataclass/initialize.py
++++ b/fairseq/dataclass/initialize.py
+@@ -18,8 +18,16 @@ def hydra_init(cfg_name="config") -> None:
+     cs = ConfigStore.instance()
+     cs.store(name=f"{cfg_name}", node=FairseqConfig)
+ 
+-    for k in FairseqConfig.__dataclass_fields__:
+-        v = FairseqConfig.__dataclass_fields__[k].default
++    for k, field_info in FairseqConfig.__dataclass_fields__.items():
++        v = field_info.default
++
++        if v.__class__.__name__ == "_MISSING_TYPE":
++            factory = field_info.default_factory
++            if factory.__class__.__name__ != "_MISSING_TYPE":
++                v = factory()
++            else:
++                continue
++
+         try:
+             cs.store(name=k, node=v)
+         except BaseException:
+diff --git a/fairseq/dataclass/utils.py b/fairseq/dataclass/utils.py
+index f307fe6e..d6def901 100644
+--- a/fairseq/dataclass/utils.py
++++ b/fairseq/dataclass/utils.py
+@@ -363,14 +363,17 @@ def override_module_args(args: Namespace) -> Tuple[List[str], List[str]]:
+ 
+ 
+ class omegaconf_no_object_check:
++    # Ported from later fairseq: omegaconf >= 2.2 renamed is_primitive_type (omry/omegaconf#911).
++    _name = "is_primitive_type" if hasattr(_utils, "is_primitive_type") else "is_primitive_type_annotation"
++
+     def __init__(self):
+-        self.old_is_primitive = _utils.is_primitive_type
++        self.old_is_primitive = getattr(_utils, self._name)
+ 
+     def __enter__(self):
+-        _utils.is_primitive_type = lambda _: True
++        setattr(_utils, self._name, lambda _: True)
+ 
+     def __exit__(self, type, value, traceback):
+-        _utils.is_primitive_type = self.old_is_primitive
++        setattr(_utils, self._name, self.old_is_primitive)
+ 
+ 
+ def convert_namespace_to_omegaconf(args: Namespace) -> DictConfig:
+diff --git a/fairseq/models/hubert/hubert.py b/fairseq/models/hubert/hubert.py
+index 0c0349eb..50c53bfc 100644
+--- a/fairseq/models/hubert/hubert.py
++++ b/fairseq/models/hubert/hubert.py
+@@ -389,12 +389,12 @@ class HubertModel(BaseFairseqModel):
+ 
+     def forward_features(self, source: torch.Tensor) -> torch.Tensor:
+         if self.feature_grad_mult > 0:
+-            features = self.feature_extractor(source)
++            features, _ = self.feature_extractor(source)
+             if self.feature_grad_mult != 1.0:
+                 features = GradMultiply.apply(features, self.feature_grad_mult)
+         else:
+             with torch.no_grad():
+-                features = self.feature_extractor(source)
++                features, _ = self.feature_extractor(source)
+         return features
+ 
+     def forward_targets(
+@@ -464,14 +464,19 @@ class HubertModel(BaseFairseqModel):
+         # x: (B, T, D), float
+         # padding_mask: (B, T), bool
+         # mask_indices: (B, T), bool
+-        x, _ = self.encoder(
++        x, layer_results = self.encoder(
+             x,
+             padding_mask=padding_mask,
+             layer=None if output_layer is None else output_layer - 1,
+         )
+ 
+         if features_only:
+-            return {"x": x, "padding_mask": padding_mask, "features": features}
++            return {
++                "x": x,
++                "layer_results": layer_results,
++                "padding_mask": padding_mask,
++                "features": features,
++            }
+ 
+         def compute_pred(proj_x, target, label_embs):
+             # compute logits for the i-th label set
+diff --git a/fairseq/models/transformer/transformer_config.py b/fairseq/models/transformer/transformer_config.py
+index 4ebd292b..6ceef526 100644
+--- a/fairseq/models/transformer/transformer_config.py
++++ b/fairseq/models/transformer/transformer_config.py
+@@ -104,13 +104,13 @@ class TransformerConfig(FairseqDataclass):
+         },
+     )
+     adaptive_input: bool = False
+-    encoder: EncDecBaseConfig = EncDecBaseConfig()
++    encoder: EncDecBaseConfig = field(default_factory=EncDecBaseConfig)
+     # TODO should really be in the encoder config
+     max_source_positions: int = field(
+         default=DEFAULT_MAX_SOURCE_POSITIONS,
+         metadata={"help": "Maximum input length supported by the encoder"},
+     )
+-    decoder: DecoderConfig = DecoderConfig()
++    decoder: DecoderConfig = field(default_factory=DecoderConfig)
+     # TODO should really be in the decoder config
+     max_target_positions: int = field(
+         default=DEFAULT_MAX_TARGET_POSITIONS,
+@@ -182,7 +182,7 @@ class TransformerConfig(FairseqDataclass):
+         default=False, metadata={"help": "perform cross+self-attention"}
+     )
+     # args for Training with Quantization Noise for Extreme Model Compression ({Fan*, Stock*} et al., 2020)
+-    quant_noise: QuantNoiseConfig = field(default=QuantNoiseConfig())
++    quant_noise: QuantNoiseConfig = field(default_factory=QuantNoiseConfig)
+     min_params_to_wrap: int = field(
+         default=DEFAULT_MIN_PARAMS_TO_WRAP,
+         metadata={
+diff --git a/fairseq/models/wav2vec/wav2vec2.py b/fairseq/models/wav2vec/wav2vec2.py
+index 8214bc8e..0a362020 100644
+--- a/fairseq/models/wav2vec/wav2vec2.py
++++ b/fairseq/models/wav2vec/wav2vec2.py
+@@ -591,12 +591,12 @@ class Wav2Vec2Model(BaseFairseqModel):
+     ):
+ 
+         if self.feature_grad_mult > 0:
+-            features = self.feature_extractor(source)
++            features, _ = self.feature_extractor(source)
+             if self.feature_grad_mult != 1.0:
+                 features = GradMultiply.apply(features, self.feature_grad_mult)
+         else:
+             with torch.no_grad():
+-                features = self.feature_extractor(source)
++                features, _ = self.feature_extractor(source)
+ 
+         features_pen = features.float().pow(2).mean()
+ 
+@@ -769,7 +769,7 @@ class Wav2Vec2Model(BaseFairseqModel):
+ 
+     def quantize(self, x):
+         assert self.quantizer is not None
+-        x = self.feature_extractor(x)
++        x, _ = self.feature_extractor(x)
+         x = x.transpose(1, 2)
+         x = self.layer_norm(x)
+         return self.quantizer.forward_idx(x)
+@@ -890,11 +890,13 @@ class ConvFeatureExtractionModel(nn.Module):
+ 
+         # BxT -> BxCxT
+         x = x.unsqueeze(1)
++        all_rep = []
+ 
+         for conv in self.conv_layers:
+             x = conv(x)
++            all_rep.append(x)
+ 
+-        return x
++        return x, all_rep
+ 
+ 
+ def make_conv_pos(e, k, g):
+@@ -1041,7 +1043,7 @@ class TransformerEncoder(nn.Module):
+         # B x T x C -> T x B x C
+         x = x.transpose(0, 1)
+ 
+-        layer_results = []
++        layer_results = [(x, x, x)]
+         r = None
+         for i, layer in enumerate(self.layers):
+             dropout_probability = np.random.random() if self.layerdrop > 0 else 1

@@ -1,0 +1,17 @@
+task,model,paper_best_layer,paper_best_score,paper_all_layers,ours_best_layer,ours_best_score,ours_all_layers
+ASR (100 - WER),wav2vec2-base,T9,5.86,6.43,T9,7.10,7.70
+ASR (100 - WER),HuBERT-base,T10,5.88,6.42,T10,7.06,7.57
+ASR (100 - WER),wav2vec2-large,T15,3.94,3.75,T15,4.66,4.50
+ASR (100 - WER),HuBERT-large,T21,3.48,3.62,T21,4.13,4.34
+PR (100 - PER),wav2vec2-base,T8,6.82,5.74,T9,7.52,6.68
+PR (100 - PER),HuBERT-base,T10,5.84,5.41,T10,6.70,6.18
+PR (100 - PER),wav2vec2-large,T15,4.83,4.75,T16,8.65,5.16
+PR (100 - PER),HuBERT-large,T22,3.37,3.53,T24,4.87,4.44
+SLURP scenario (ACC),wav2vec2-base,T8,47.38,46.31,T7,34.72,28.08
+SLURP scenario (ACC),HuBERT-base,T9,62.51,62.47,T9,57.76,53.40
+SLURP scenario (ACC),wav2vec2-large,T12,65.63,64.45,T12,63.82,59.07
+SLURP scenario (ACC),HuBERT-large,T20,68.82,68.46,T20,66.69,65.12
+IC (ACC),wav2vec2-base,T7,93.25,93.01,not run,,
+IC (ACC),HuBERT-base,T9,98.29,98.21,not run,,
+IC (ACC),wav2vec2-large,T10,96.97,94.17,not run,,
+IC (ACC),HuBERT-large,T18,98.76,98.60,not run,,

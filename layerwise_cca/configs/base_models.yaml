@@ -1,0 +1,35 @@
+# Configuration for the layer-wise CCA replication (Pasad et al., ICASSP 2023).
+# Phase 1: base models, clean LibriSpeech dev-clean only. See docs/00_PLAN.md.
+
+seed: 2026
+num_sample_sets: 3          # independent sample sets per span (paper: 3)
+num_splits: 3               # train/dev/test re-splits per sample set (paper: 3)
+num_folds: 10               # 8 train / 1 dev / 1 test (paper)
+
+sampling:
+  frame:
+    utterances_per_set: 500 # paper: 500 utterances (~180k frames)
+  phone:
+    max_per_class: 200      # reference code (create_data_samples.py, dev split): 200 per phone -> 7,700 segments
+  word:
+    vocab_size: 500         # most frequent words (paper: 500 words)
+    # Reference code ranks words by LibriSpeech *train* frequency (word.lst from read_librispeech_alignments.py);
+    # with this file set, the vocabulary is its top-500 (minus <unk>). Remove the key to rank by dev-clean frequency.
+    vocab_file: /mnt/storage/puneeth/sal_project_experiments/reference/data/alignments/librispeech_alignments_json/word.lst
+    max_per_word: 15        # reference code (dev split): 15 per word -> ~7.3k segments
+
+models:
+  wav2vec2_base:
+    checkpoint: models/fairseq/wav2vec2_base.pt
+  hubert_base:
+    checkpoint: models/fairseq/hubert_base_ls960.pt
+  # Phase 2 (2026-10-29): large models, the paper's "W2V2 (large)" / "HuBERT (large)" (reference keys
+  # wav2vec_vox, hubert_large). Absolute paths: the checkpoints live on the NVMe disk.
+  wav2vec2_large:
+    checkpoint: /home/spl-domain/puneeth_fastdata/models/wav2vec2_large_lv60.pt   # fairseq wav2vec_vox_new.pt
+  hubert_large:
+    checkpoint: /home/spl-domain/puneeth_fastdata/models/hubert_large_ll60k.pt
+
+# Regulariser grid for eps_x, eps_y, chosen on the dev fold.
+# Values are relative to the mean eigenvalue (trace / dim) of each covariance matrix.
+epsilon_grid: [1.0e-8, 1.0e-6, 1.0e-4, 1.0e-2, 1.0e-1, 1.0]

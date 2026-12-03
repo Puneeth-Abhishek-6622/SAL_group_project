@@ -1,0 +1,193 @@
+diff --git a/s3prl/__init__.py b/s3prl/__init__.py
+index a573a21f..045acd52 100644
+--- a/s3prl/__init__.py
++++ b/s3prl/__init__.py
+@@ -1,5 +1,7 @@
+ from pathlib import Path
+ 
++from . import _torchaudio_compat  # noqa: F401  local patch for torchaudio >= 2.9
++
+ try:
+     # HACK: SummaryWriter must be imported at the begining or else it will lead to core dumped
+     # This is a known issue: https://github.com/pytorch/pytorch/issues/30651
+diff --git a/s3prl/downstream/runner.py b/s3prl/downstream/runner.py
+index 0386ab0e..4f3efe27 100644
+--- a/s3prl/downstream/runner.py
++++ b/s3prl/downstream/runner.py
+@@ -80,6 +80,43 @@ class ModelEntry:
+         self.interfaces = interfaces
+ 
+ 
++
++# Test-time noise (14 Nov 2026, "downstream under noise"): with S3PRL_EVAL_AWGN_SNR=<dB> set, `-m evaluate` adds white
++# Gaussian noise to every test utterance before the upstream model: y = x + n, SNR over the whole utterance, no
++# rescaling or clipping (the definition of sal_final_dataset/simulation_runs/dev_clean_full/awgn). The noise is fixed
++# by (seed, batch index, position in the batch). Unset = no change. Never applied to dev passes during training.
++_EVAL_AWGN_SNR = os.environ.get('S3PRL_EVAL_AWGN_SNR')
++_EVAL_AWGN_SNR = float(_EVAL_AWGN_SNR) if _EVAL_AWGN_SNR not in (None, '') else None
++
++
++def _add_awgn(wav, snr_db, seed, batch_id, idx):
++    gen = torch.Generator(device='cpu')
++    gen.manual_seed(int(seed) * 1000003 + int(batch_id) * 1009 + int(idx))
++    noise = torch.randn(wav.shape, generator=gen, dtype=torch.float32).to(wav.device)
++    scale = torch.sqrt(wav.pow(2).mean() / (10 ** (snr_db / 10)) / noise.pow(2).mean())
++    return wav + scale * noise
++
++
++# Training-time noise (28 Nov 2026, noise-aware probes / layer-wise fine-tuning): S3PRL_TRAIN_AWGN_SNRS="clean,20,10,5,0"
++# gives every training utterance one condition drawn uniformly from the list (same AWGN definition as above; draws
++# fixed by seed, step, batch index and position). Dev passes during training stay clean. Unset = no change.
++_TRAIN_AWGN = [c.strip() for c in os.environ.get('S3PRL_TRAIN_AWGN_SNRS', '').split(',') if c.strip()]
++
++
++def _train_noise(wavs, seed, step, batch_id):
++    out = []
++    for i, wav in enumerate(wavs):
++        gen = torch.Generator(device='cpu')
++        gen.manual_seed(int(seed) * 7919 + int(step) * 104729 + int(batch_id) * 31 + i)
++        cond = _TRAIN_AWGN[int(torch.randint(len(_TRAIN_AWGN), (1,), generator=gen))]
++        if cond == 'clean':
++            out.append(wav); continue
++        noise = torch.randn(wav.shape, generator=gen, dtype=torch.float32).to(wav.device)
++        scale = torch.sqrt(wav.pow(2).mean() / (10 ** (float(cond) / 10)) / noise.pow(2).mean())
++        out.append(wav + scale * noise)
++    return out
++
++
+ class Runner():
+     """
+     Used to handle high-level concepts of a ML experiment
+@@ -88,7 +125,7 @@ class Runner():
+     def __init__(self, args, config):
+         self.args = args
+         self.config = config
+-        self.init_ckpt = torch.load(self.args.init_ckpt, map_location='cpu') if self.args.init_ckpt else {}
++        self.init_ckpt = torch.load(self.args.init_ckpt, map_location='cpu', weights_only=False) if self.args.init_ckpt else {}
+ 
+         self.upstream = self._get_upstream()
+         self.featurizer = self._get_featurizer()
+@@ -152,6 +189,13 @@ class Runner():
+             refresh = upstream_refresh,
+         ).to(self.args.device)
+ 
++        # frozen upstream + a single selected layer: skip the encoder layers above it (identical features)
++        try:
++            from s3prl.downstream._truncate_upstream import truncate_upstream
++            truncate_upstream(model, self.args.upstream_layer_selection, self.args.upstream_trainable)
++        except Exception as e:
++            print(f'[Runner] - upstream not truncated ({e})')
++
+         if is_initialized() and get_rank() == 0:
+             torch.distributed.barrier()
+ 
+@@ -200,6 +244,17 @@ class Runner():
+ 
+ 
+     def _get_optimizer(self, model_params):
++        up_lr = os.environ.get('S3PRL_UPSTREAM_LR')
++        if up_lr and self.upstream.trainable and self.config['optimizer'].get('name') == 'TorchOptim':
++            # 28 Nov 2026: fine-tuned upstream layers get their own (small) learning rate; the probe keeps the config's
++            up = [p for p in self.upstream.model.parameters() if p.requires_grad]
++            rest = [p for m in model_params if m is not self.upstream.model for p in m.parameters()]
++            kw = {k: v for k, v in self.config['optimizer'].items() if k not in ('name', 'torch_optim_name')}
++            optimizer = getattr(torch.optim, self.config['optimizer']['torch_optim_name'])(
++                [{'params': up, 'lr': float(up_lr)}, {'params': rest}], **kw)
++            print(f'[Runner] - upstream lr {float(up_lr)} ({sum(p.numel() for p in up)} params), downstream lr {kw.get("lr")}')
++            self._load_weight(optimizer, 'Optimizer')
++            return optimizer
+         optimizer = get_optimizer(
+             model_params, 
+             self.config['runner']['total_steps'],
+@@ -291,6 +346,8 @@ class Runner():
+                     global_step = pbar.n + 1
+ 
+                     wavs = [torch.FloatTensor(wav).to(self.args.device) for wav in wavs]
++                    if _TRAIN_AWGN:
++                        wavs = _train_noise(wavs, self.args.seed, global_step, batch_id)
+ 
+                     with torch.cuda.amp.autocast(enabled=amp):
+                         if self.upstream.trainable:
+@@ -466,6 +523,8 @@ class Runner():
+                 break
+ 
+             wavs = [torch.FloatTensor(wav).to(self.args.device) for wav in wavs]
++            if _EVAL_AWGN_SNR is not None and not_during_training:
++                wavs = [_add_awgn(wav, _EVAL_AWGN_SNR, int(os.environ.get('S3PRL_EVAL_AWGN_SEED', self.args.seed)), batch_id, i) for i, wav in enumerate(wavs)]
+             with torch.no_grad():
+                 features = self.upstream.model(wavs)
+                 features = self.featurizer.model(wavs, features)
+diff --git a/s3prl/preprocess/generate_len_for_bucket.py b/s3prl/preprocess/generate_len_for_bucket.py
+index c6d9c409..2545cf47 100644
+--- a/s3prl/preprocess/generate_len_for_bucket.py
++++ b/s3prl/preprocess/generate_len_for_bucket.py
+@@ -42,8 +42,9 @@ def get_preprocess_args():
+ # EXTRACT LENGTH #
+ ##################
+ def extract_length(input_file):
+-    torchaudio.set_audio_backend("sox_io")
+-    return torchaudio.info(input_file).num_frames
++    # local patch: torchaudio >= 2.9 has no set_audio_backend/info; soundfile gives the same frame count
++    import soundfile
++    return soundfile.info(input_file).frames
+ 
+ 
+ ###################
+diff --git a/s3prl/run_downstream.py b/s3prl/run_downstream.py
+index b97de57c..bc8e4777 100644
+--- a/s3prl/run_downstream.py
++++ b/s3prl/run_downstream.py
+@@ -109,7 +109,7 @@ def get_downstream_args():
+         print(f'[Runner] - Resume from {ckpt_pth}')
+ 
+         # load checkpoint
+-        ckpt = torch.load(ckpt_pth, map_location='cpu')
++        ckpt = torch.load(ckpt_pth, map_location='cpu', weights_only=False)
+ 
+         def update_args(old, new, preserve_list=None):
+             out_dict = vars(old)
+@@ -168,7 +168,7 @@ def main():
+         torch.distributed.init_process_group(args.backend)
+ 
+     if args.mode == 'train' and args.past_exp:
+-        ckpt = torch.load(args.init_ckpt, map_location='cpu')
++        ckpt = torch.load(args.init_ckpt, map_location='cpu', weights_only=False)
+ 
+         now_use_ddp = is_initialized()
+         original_use_ddp = ckpt['Args'].local_rank is not None
+diff --git a/s3prl/upstream/interfaces.py b/s3prl/upstream/interfaces.py
+index 8195e75d..563ae44d 100644
+--- a/s3prl/upstream/interfaces.py
++++ b/s3prl/upstream/interfaces.py
+@@ -9,6 +9,10 @@ from torch import Tensor
+ 
+ from s3prl.utility.helper import show
+ 
++import os as _os
++_SELECTED_LAYER_NORM = _os.environ.get("S3PRL_SELECTED_LAYER_NORM", "0") == "1"
++_SELECTED_LAYER_CMVN = _os.environ.get("S3PRL_SELECTED_LAYER_CMVN", "0") == "1"
++
+ SAMPLE_RATE = 16000
+ TOLERABLE_SEQLEN_DIFF = 5
+ 
+@@ -268,5 +272,20 @@ class Featurizer(nn.Module):
+         feature = self._select_feature(paired_features)
+         if isinstance(feature, (list, tuple)):
+             feature = self._weighted_sum(feature)
++        elif _SELECTED_LAYER_CMVN:
++            # 26 Nov (SAL project): per-utterance mean/variance normalisation of each dimension of a single selected
++            # layer, over the utterance's real frames (opt-in, S3PRL_SELECTED_LAYER_CMVN=1). wav2vec2-large layers
++            # 23-24 are ~one constant vector per utterance (frame-frame cosine 0.99; time-varying part 3-6 % of std);
++            # CCA removes that constant by centring, an LSTM probe does not.
++            out = feature.clone()
++            for b, wav in enumerate(paired_wavs):
++                n = max(2, min(round(len(wav) / self.downsample_rate), feature.size(1)))
++                x = feature[b, :n]
++                out[b, :n] = (x - x.mean(0)) / (x.std(0) + 1e-5)
++            feature = out
++        elif _SELECTED_LAYER_NORM:
++            # 16 Nov (SAL project): per-frame LayerNorm of a single selected layer, the single-layer counterpart of
++            # --upstream_feature_normalize; opt-in via S3PRL_SELECTED_LAYER_NORM=1 (wav2vec2-large layer 24 has std 0.26).
++            feature = F.layer_norm(feature, (feature.shape[-1],))
+ 
+         return self.tolist(paired_wavs, feature)

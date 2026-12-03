@@ -1,0 +1,3 @@
+test-clean loss: 2.8947696685791016
+test-clean uer: 97.40770719690305
+test-clean wer: 100.001902008521

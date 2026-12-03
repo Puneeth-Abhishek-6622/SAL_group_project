@@ -1,0 +1,2 @@
+test acc: 0.4643676280975342
+train+test seconds: 14719

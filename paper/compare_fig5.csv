@@ -1,0 +1,17 @@
+model,task,paper_rho_phone,paper_rho_word,ours_rho_phone,ours_rho_word
+wav2vec2-base,PR,0.790,0.900,0.802,0.934
+wav2vec2-base,ASR,0.560,0.660,0.687,0.830
+wav2vec2-base,SLURP,0.810,0.980,0.714,0.879
+wav2vec2-base,IC,0.830,0.990,not run,not run
+wav2vec2-large,PR,0.800,0.680,0.863,0.626
+wav2vec2-large,ASR,0.760,0.710,0.802,0.714
+wav2vec2-large,SLURP,<0.5,0.900,0.489,0.962
+wav2vec2-large,IC,<0.5,0.880,not run,not run
+HuBERT-base,PR,0.920,0.900,0.890,0.929
+HuBERT-base,ASR,0.920,0.900,0.918,0.901
+HuBERT-base,SLURP,0.790,1.000,0.791,1.000
+HuBERT-base,IC,0.800,0.990,not run,not run
+HuBERT-large,PR,0.840,0.950,0.833,0.857
+HuBERT-large,ASR,0.840,0.950,0.714,0.905
+HuBERT-large,SLURP,0.690,0.960,0.548,0.929
+HuBERT-large,IC,0.760,0.900,not run,not run

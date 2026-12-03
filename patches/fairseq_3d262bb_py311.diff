@@ -1,0 +1,89 @@
+diff --git a/fairseq/dataclass/configs.py b/fairseq/dataclass/configs.py
+index af957fec..920a23db 100644
+--- a/fairseq/dataclass/configs.py
++++ b/fairseq/dataclass/configs.py
+@@ -1126,16 +1126,16 @@ class EMAConfig(FairseqDataclass):
+ 
+ @dataclass
+ class FairseqConfig(FairseqDataclass):
+-    common: CommonConfig = CommonConfig()
+-    common_eval: CommonEvalConfig = CommonEvalConfig()
+-    distributed_training: DistributedTrainingConfig = DistributedTrainingConfig()
+-    dataset: DatasetConfig = DatasetConfig()
+-    optimization: OptimizationConfig = OptimizationConfig()
+-    checkpoint: CheckpointConfig = CheckpointConfig()
+-    bmuf: FairseqBMUFConfig = FairseqBMUFConfig()
+-    generation: GenerationConfig = GenerationConfig()
+-    eval_lm: EvalLMConfig = EvalLMConfig()
+-    interactive: InteractiveConfig = InteractiveConfig()
++    common: CommonConfig = field(default_factory=CommonConfig)
++    common_eval: CommonEvalConfig = field(default_factory=CommonEvalConfig)
++    distributed_training: DistributedTrainingConfig = field(default_factory=DistributedTrainingConfig)
++    dataset: DatasetConfig = field(default_factory=DatasetConfig)
++    optimization: OptimizationConfig = field(default_factory=OptimizationConfig)
++    checkpoint: CheckpointConfig = field(default_factory=CheckpointConfig)
++    bmuf: FairseqBMUFConfig = field(default_factory=FairseqBMUFConfig)
++    generation: GenerationConfig = field(default_factory=GenerationConfig)
++    eval_lm: EvalLMConfig = field(default_factory=EvalLMConfig)
++    interactive: InteractiveConfig = field(default_factory=InteractiveConfig)
+     model: Any = MISSING
+     task: Any = None
+     criterion: Any = None
+@@ -1144,4 +1144,4 @@ class FairseqConfig(FairseqDataclass):
+     scoring: Any = None
+     bpe: Any = None
+     tokenizer: Any = None
+-    ema: EMAConfig = EMAConfig()
++    ema: EMAConfig = field(default_factory=EMAConfig)
+diff --git a/fairseq/dataclass/initialize.py b/fairseq/dataclass/initialize.py
+index 5a7784ba..acef111d 100644
+--- a/fairseq/dataclass/initialize.py
++++ b/fairseq/dataclass/initialize.py
+@@ -18,8 +18,16 @@ def hydra_init(cfg_name="config") -> None:
+     cs = ConfigStore.instance()
+     cs.store(name=f"{cfg_name}", node=FairseqConfig)
+ 
+-    for k in FairseqConfig.__dataclass_fields__:
+-        v = FairseqConfig.__dataclass_fields__[k].default
++    for k, field_info in FairseqConfig.__dataclass_fields__.items():
++        v = field_info.default
++
++        if v.__class__.__name__ == "_MISSING_TYPE":
++            factory = field_info.default_factory
++            if factory.__class__.__name__ != "_MISSING_TYPE":
++                v = factory()
++            else:
++                continue
++
+         try:
+             cs.store(name=k, node=v)
+         except BaseException:
+diff --git a/fairseq/models/transformer/transformer_config.py b/fairseq/models/transformer/transformer_config.py
+index 4650de2e..041b45b3 100644
+--- a/fairseq/models/transformer/transformer_config.py
++++ b/fairseq/models/transformer/transformer_config.py
+@@ -111,13 +111,13 @@ class TransformerConfig(FairseqDataclass):
+         },
+     )
+     adaptive_input: bool = False
+-    encoder: EncDecBaseConfig = EncDecBaseConfig()
++    encoder: EncDecBaseConfig = field(default_factory=EncDecBaseConfig)
+     # TODO should really be in the encoder config
+     max_source_positions: int = field(
+         default=DEFAULT_MAX_SOURCE_POSITIONS,
+         metadata={"help": "Maximum input length supported by the encoder"},
+     )
+-    decoder: DecoderConfig = DecoderConfig()
++    decoder: DecoderConfig = field(default_factory=DecoderConfig)
+     # TODO should really be in the decoder config
+     max_target_positions: int = field(
+         default=DEFAULT_MAX_TARGET_POSITIONS,
+@@ -197,7 +197,7 @@ class TransformerConfig(FairseqDataclass):
+         default=False, metadata={"help": "perform cross+self-attention"}
+     )
+     # args for Training with Quantization Noise for Extreme Model Compression ({Fan*, Stock*} et al., 2020)
+-    quant_noise: QuantNoiseConfig = field(default=QuantNoiseConfig())
++    quant_noise: QuantNoiseConfig = field(default_factory=QuantNoiseConfig)
+     min_params_to_wrap: int = field(
+         default=DEFAULT_MIN_PARAMS_TO_WRAP,
+         metadata={

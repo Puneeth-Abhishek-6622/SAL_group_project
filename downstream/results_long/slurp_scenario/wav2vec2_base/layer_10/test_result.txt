@@ -1,0 +1,2 @@
+test acc: 0.30195748805999756
+train+test seconds: 9510 (steps 15000 -> 50000)

@@ -1,0 +1,12 @@
+diff --git a/s3prl/__init__.py b/s3prl/__init__.py
+index a573a21f..045acd52 100644
+--- a/s3prl/__init__.py
++++ b/s3prl/__init__.py
+@@ -1,5 +1,7 @@
+ from pathlib import Path
+ 
++from . import _torchaudio_compat  # noqa: F401  local patch for torchaudio >= 2.9
++
+ try:
+     # HACK: SummaryWriter must be imported at the begining or else it will lead to core dumped
+     # This is a known issue: https://github.com/pytorch/pytorch/issues/30651

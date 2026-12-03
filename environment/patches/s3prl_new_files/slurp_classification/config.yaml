@@ -1,0 +1,36 @@
+# SLURP scenario/action classification with the SUPERB IC head (copied from fluent_commands/config.yaml).
+# total_steps is reduced by the sal_project_experiments run scripts (-o override); SUPERB IC uses 200000.
+runner:
+  total_steps: 200000
+  gradient_clipping: 1
+  gradient_accumulate_steps: 1
+
+  log_step: 100
+  eval_step: 5000
+  save_step: 250
+  max_keep: 1
+  eval_dataloaders:
+    - dev
+    - test
+
+optimizer:
+  name: TorchOptim
+  torch_optim_name: Adam
+  lr: 1.0e-4
+
+downstream_expert:
+  datarc:
+    label: scenario            # or: action  (override with -o)
+    text_dir: /mnt/storage/puneeth/datasets/SLURP/slurp_repo/dataset/slurp
+    audio_dirs:
+      - /mnt/storage/puneeth/datasets/SLURP/slurp_real
+      - /mnt/storage/puneeth/datasets/SLURP/slurp_synth
+    num_workers: 8
+    train_batch_size: 32
+    eval_batch_size: 32
+
+  modelrc:
+    projector_dim: 256
+    select: UtteranceLevel
+    UtteranceLevel:
+      pooling: MeanPooling

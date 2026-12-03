@@ -1,0 +1,153 @@
+{
+  "utterances": 2703,
+  "phone_segments_total": 194876,
+  "word_segments_total": 54402,
+  "word_types_total": 8332,
+  "phone_classes_found": [
+    "AA",
+    "AE",
+    "AH",
+    "AO",
+    "AW",
+    "AY",
+    "B",
+    "CH",
+    "D",
+    "DH",
+    "EH",
+    "ER",
+    "EY",
+    "F",
+    "G",
+    "HH",
+    "IH",
+    "IY",
+    "JH",
+    "K",
+    "L",
+    "M",
+    "N",
+    "NG",
+    "OW",
+    "OY",
+    "P",
+    "R",
+    "S",
+    "SH",
+    "T",
+    "TH",
+    "UH",
+    "UW",
+    "V",
+    "W",
+    "Y",
+    "Z",
+    "ZH"
+  ],
+  "vocab_min_count": 1,
+  "vocab_source": "/mnt/storage/puneeth/sal_project_experiments/reference/data/alignments/librispeech_alignments_json/word.lst",
+  "sets": {
+    "frame_set0": {
+      "items": 500,
+      "utterances": 500,
+      "test_items_per_split": [
+        50,
+        50,
+        50
+      ],
+      "frames": 181035
+    },
+    "phone_set0": {
+      "items": 7700,
+      "utterances": 2310,
+      "test_items_per_split": [
+        770,
+        770,
+        770
+      ],
+      "classes": 39,
+      "min_per_class": 100,
+      "max_per_class": 200
+    },
+    "word_set0": {
+      "items": 6887,
+      "utterances": 2305,
+      "test_items_per_split": [
+        685,
+        678,
+        694
+      ],
+      "classes": 500,
+      "min_per_class": 1,
+      "max_per_class": 15
+    },
+    "frame_set1": {
+      "items": 500,
+      "utterances": 500,
+      "test_items_per_split": [
+        50,
+        50,
+        50
+      ],
+      "frames": 176106
+    },
+    "phone_set1": {
+      "items": 7700,
+      "utterances": 2327,
+      "test_items_per_split": [
+        770,
+        770,
+        770
+      ],
+      "classes": 39,
+      "min_per_class": 100,
+      "max_per_class": 200
+    },
+    "word_set1": {
+      "items": 6887,
+      "utterances": 2275,
+      "test_items_per_split": [
+        685,
+        680,
+        700
+      ],
+      "classes": 500,
+      "min_per_class": 1,
+      "max_per_class": 15
+    },
+    "frame_set2": {
+      "items": 500,
+      "utterances": 500,
+      "test_items_per_split": [
+        50,
+        50,
+        50
+      ],
+      "frames": 172609
+    },
+    "phone_set2": {
+      "items": 7700,
+      "utterances": 2290,
+      "test_items_per_split": [
+        770,
+        770,
+        770
+      ],
+      "classes": 39,
+      "min_per_class": 100,
+      "max_per_class": 200
+    },
+    "word_set2": {
+      "items": 6887,
+      "utterances": 2279,
+      "test_items_per_split": [
+        695,
+        700,
+        691
+      ],
+      "classes": 500,
+      "min_per_class": 1,
+      "max_per_class": 15
+    }
+  }
+}

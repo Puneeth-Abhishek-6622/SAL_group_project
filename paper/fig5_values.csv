@@ -1,0 +1,17 @@
+model,task,rho_cca_phone,rho_cca_word
+wav2vec2-base,PR,0.790,0.900
+wav2vec2-base,ASR,0.560,0.660
+wav2vec2-base,SLURP,0.810,0.980
+wav2vec2-base,IC,0.830,0.990
+wav2vec2-large,PR,0.800,0.680
+wav2vec2-large,ASR,0.760,0.710
+wav2vec2-large,SLURP,<0.5,0.900
+wav2vec2-large,IC,<0.5,0.880
+HuBERT-base,PR,0.920,0.900
+HuBERT-base,ASR,0.920,0.900
+HuBERT-base,SLURP,0.790,1.000
+HuBERT-base,IC,0.800,0.990
+HuBERT-large,PR,0.840,0.950
+HuBERT-large,ASR,0.840,0.950
+HuBERT-large,SLURP,0.690,0.960
+HuBERT-large,IC,0.760,0.900

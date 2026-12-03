@@ -1,0 +1,3 @@
+test loss: 0.16553661227226257
+test per: 0.0322028583425015
+train+test seconds: 6697

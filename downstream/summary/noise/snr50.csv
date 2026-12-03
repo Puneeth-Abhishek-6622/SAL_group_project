@@ -1,0 +1,103 @@
+task,model,layer,snr_db_half_score
+pr,wav2vec2_large,0,16.5
+pr,wav2vec2_large,2,16.4
+pr,wav2vec2_large,4,9.7
+pr,wav2vec2_large,6,8.5
+pr,wav2vec2_large,8,9.1
+pr,wav2vec2_large,10,7.8
+pr,wav2vec2_large,12,8.0
+pr,wav2vec2_large,14,8.7
+pr,wav2vec2_large,15,7.7
+pr,wav2vec2_large,16,8.0
+pr,wav2vec2_large,18,9.1
+pr,wav2vec2_large,20,7.6
+pr,wav2vec2_large,24,< 0
+pr,hubert_large,0,19.1
+pr,hubert_large,4,9.7
+pr,hubert_large,8,6.4
+pr,hubert_large,12,4.7
+pr,hubert_large,16,3.9
+pr,hubert_large,20,3.8
+pr,hubert_large,21,3.6
+pr,hubert_large,24,4.1
+asr,hubert_base,0,16.4
+asr,hubert_base,1,14.3
+asr,hubert_base,10,3.3
+asr,hubert_base,11,3.2
+asr,hubert_base,12,4.2
+asr,wav2vec2_large,0,16.6
+asr,wav2vec2_large,2,13.9
+asr,wav2vec2_large,4,12.4
+asr,wav2vec2_large,6,11.0
+asr,wav2vec2_large,8,10.8
+asr,wav2vec2_large,10,9.7
+asr,wav2vec2_large,12,9.0
+asr,wav2vec2_large,14,8.6
+asr,wav2vec2_large,15,8.3
+asr,wav2vec2_large,16,8.3
+asr,wav2vec2_large,18,8.3
+asr,wav2vec2_large,20,8.2
+asr,wav2vec2_large,24,< 0
+asr,hubert_large,0,16.7
+asr,hubert_large,4,12.5
+asr,hubert_large,8,8.8
+asr,hubert_large,12,6.8
+asr,hubert_large,16,5.2
+asr,hubert_large,20,4.0
+asr,hubert_large,21,3.5
+asr,hubert_large,24,5.2
+slurp_scenario,wav2vec2_base,0,3.4
+slurp_scenario,wav2vec2_base,1,1.2
+slurp_scenario,wav2vec2_base,2,6.1
+slurp_scenario,wav2vec2_base,3,3.7
+slurp_scenario,wav2vec2_base,4,2.1
+slurp_scenario,wav2vec2_base,5,4.6
+slurp_scenario,wav2vec2_base,6,9.6
+slurp_scenario,wav2vec2_base,7,12.0
+slurp_scenario,wav2vec2_base,8,10.6
+slurp_scenario,wav2vec2_base,9,4.9
+slurp_scenario,wav2vec2_base,10,< 0
+slurp_scenario,wav2vec2_base,11,< 0
+slurp_scenario,wav2vec2_base,12,0.1
+slurp_scenario,wav2vec2_large,0,12.4
+slurp_scenario,wav2vec2_large,2,7.8
+slurp_scenario,wav2vec2_large,4,11.6
+slurp_scenario,wav2vec2_large,6,8.6
+slurp_scenario,wav2vec2_large,8,11.0
+slurp_scenario,wav2vec2_large,10,10.4
+slurp_scenario,wav2vec2_large,12,10.1
+slurp_scenario,wav2vec2_large,14,9.7
+slurp_scenario,wav2vec2_large,15,9.5
+slurp_scenario,wav2vec2_large,16,8.8
+slurp_scenario,wav2vec2_large,18,8.1
+slurp_scenario,wav2vec2_large,20,8.5
+slurp_scenario,wav2vec2_large,24,< 0
+slurp_scenario,hubert_large,0,9.7
+slurp_scenario,hubert_large,4,4.8
+slurp_scenario,hubert_large,8,11.7
+slurp_scenario,hubert_large,12,6.1
+slurp_scenario,hubert_large,16,4.7
+slurp_scenario,hubert_large,20,6.5
+slurp_scenario,hubert_large,21,6.1
+slurp_scenario,hubert_large,24,5.3
+slurp_action,wav2vec2_large,0,16.9
+slurp_action,wav2vec2_large,2,13.0
+slurp_action,wav2vec2_large,4,< 0
+slurp_action,wav2vec2_large,6,1.8
+slurp_action,wav2vec2_large,8,10.8
+slurp_action,wav2vec2_large,10,10.7
+slurp_action,wav2vec2_large,12,8.8
+slurp_action,wav2vec2_large,14,7.5
+slurp_action,wav2vec2_large,15,6.6
+slurp_action,wav2vec2_large,16,6.7
+slurp_action,wav2vec2_large,18,5.3
+slurp_action,wav2vec2_large,20,9.4
+slurp_action,wav2vec2_large,24,< 0
+slurp_action,hubert_large,0,2.6
+slurp_action,hubert_large,4,< 0
+slurp_action,hubert_large,8,< 0
+slurp_action,hubert_large,12,< 0
+slurp_action,hubert_large,16,3.0
+slurp_action,hubert_large,20,3.3
+slurp_action,hubert_large,21,5.9
+slurp_action,hubert_large,24,3.2

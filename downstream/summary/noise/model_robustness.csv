@@ -1,0 +1,11 @@
+task,model,best_retention_20,best_retention_10,best_retention_5,best_retention_0
+pr,wav2vec2_large,0.954,0.642,0.328,0.186
+pr,hubert_large,0.989,0.865,0.573,0.258
+asr,hubert_base,0.982,0.862,0.626,0.265
+asr,wav2vec2_large,0.968,0.620,0.273,0.050
+asr,hubert_large,0.995,0.924,0.639,0.170
+slurp_scenario,wav2vec2_base,0.675,0.478,0.403,0.353
+slurp_scenario,wav2vec2_large,0.788,0.498,0.328,0.213
+slurp_scenario,hubert_large,0.878,0.653,0.488,0.313
+slurp_action,wav2vec2_large,0.817,0.575,0.485,0.485
+slurp_action,hubert_large,0.893,0.698,0.544,0.419

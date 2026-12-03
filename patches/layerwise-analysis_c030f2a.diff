@@ -1,0 +1,25 @@
+diff --git a/codes/tools/tools_utils.py b/codes/tools/tools_utils.py
+index 5bda4fa..4ed68df 100644
+--- a/codes/tools/tools_utils.py
++++ b/codes/tools/tools_utils.py
+@@ -2,6 +2,7 @@ LAYER_CNT = {
+     "wav2vec_small": {"contextualized": 12, "local": 7},
+     "wav2vec_vox": {"contextualized": 24, "local": 7},
+     "hubert_small": {"contextualized": 12, "local": 7},
++    "randominit_small": {"contextualized": 12, "local": 7},  # local patch (sal_project_experiments): rand-init baseline key
+     "hubert_large": {"contextualized": 24, "local": 7},
+     "avhubert_small_lrs3": {"contextualized": 12, "local": 0},
+     "avhubert_small_lrs3_vc2": {"contextualized": 12, "local": 0},
+diff --git a/scripts/extract_rep.sh b/scripts/extract_rep.sh
+index b25a4eb..eed8af2 100644
+--- a/scripts/extract_rep.sh
++++ b/scripts/extract_rep.sh
+@@ -7,7 +7,7 @@ subset_id=$6
+ dataset_split=$7
+ save_dir_pth=$8
+ pckg_dir=$9
+-dataset=$10
++dataset=${10}  # local fix (sal_project_experiments): "$10" expands to "${1}0" in bash
+ 
+ model_type=pretrained
+ 

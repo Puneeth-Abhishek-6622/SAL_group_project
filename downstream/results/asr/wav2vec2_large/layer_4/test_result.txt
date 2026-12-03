@@ -1,0 +1,4 @@
+test-clean loss: 0.25206634402275085
+test-clean uer: 6.377265528770016
+test-clean wer: 22.689059646987218
+train+test seconds: 18603

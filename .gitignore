@@ -1,0 +1,15 @@
+# large files hosted on Google Drive (see test_set/README.md and checkpoints/README.md)
+drive_upload/
+# third-party code, rebuilt by scripts/setup_third_party.sh
+downstream/s3prl/
+src/fairseq/
+reference/layerwise-analysis/
+reference/pckg/
+# pretrained models, downloaded by scripts/download_models.sh
+layerwise_cca/models/
+downstream/ckpts/
+# outputs of new runs
+layerwise_cca/logs/
+layerwise_cca/features/
+__pycache__/
+*.pyc

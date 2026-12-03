@@ -1,0 +1,20 @@
+pr              wav2vec2_base  n=13 rho(weights, task)=0.593  rho(CCA-word, task)=0.934  (weights from earlier run, checkpoint not here)
+pr              hubert_base    n=13 rho(weights, task)=0.429  rho(CCA-word, task)=0.929  (weights from earlier run, checkpoint not here)
+pr              wav2vec2_large n=13 rho(weights, task)=0.203  rho(CCA-word, task)=0.626  argmax w = L24  all-layers ok
+pr              hubert_large   n= 8 rho(weights, task)=0.024  rho(CCA-word, task)=0.857  argmax w = L24  all-layers ok
+asr             wav2vec2_base  n=13 rho(weights, task)=0.797  rho(CCA-word, task)=0.830  (weights from earlier run, checkpoint not here)
+asr             hubert_base    n=13 rho(weights, task)=0.736  rho(CCA-word, task)=0.901  (weights from earlier run, checkpoint not here)
+asr             wav2vec2_large no layer_all checkpoint here
+asr             hubert_large   n= 8 rho(weights, task)=0.810  rho(CCA-word, task)=0.905  argmax w = L21  all-layers ok
+slurp_scenario  wav2vec2_base  n=13 rho(weights, task)=0.940  rho(CCA-word, task)=0.879  argmax w = L8  all-layers ok
+slurp_scenario  hubert_base    n=13 rho(weights, task)=0.742  rho(CCA-word, task)=1.000  (weights from earlier run, checkpoint not here)
+slurp_scenario  wav2vec2_large n=13 rho(weights, task)=0.874  rho(CCA-word, task)=0.962  argmax w = L14  all-layers ok
+slurp_scenario  hubert_large   n= 8 rho(weights, task)=0.762  rho(CCA-word, task)=0.929  argmax w = L20  all-layers ok
+slurp_action    wav2vec2_base  n=13 rho(weights, task)=0.907  rho(CCA-word, task)=0.835  (weights from earlier run, checkpoint not here)
+slurp_action    hubert_base    n=13 rho(weights, task)=0.769  rho(CCA-word, task)=0.995  (weights from earlier run, checkpoint not here)
+slurp_action    wav2vec2_large n=13 rho(weights, task)=0.934  rho(CCA-word, task)=0.929  argmax w = L14  all-layers ok
+slurp_action    hubert_large   n= 8 rho(weights, task)=0.786  rho(CCA-word, task)=0.929  argmax w = L20  all-layers ok
+mean rho (base, 8 pairs): layer weights 0.739   CCA-word 0.913
+mean rho (large, 7 pairs): layer weights 0.628   CCA-word 0.877
+mean rho (all, 15 pairs): layer weights 0.687   CCA-word 0.896
+(paper: 0.66 vs 0.90 over 10 pairs incl. large models)

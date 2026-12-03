@@ -1,0 +1,7 @@
+name, driver_version, memory.total [MiB], compute_cap
+NVIDIA RTX PRO 4000 Blackwell, 580.178.04, 24467 MiB, 12.0
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
+7.0.0-38-generic
+24
+               total        used        free      shared  buff/cache   available
+Mem:             122           8           1           0         114         114
